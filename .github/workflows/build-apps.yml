@@ -32,24 +32,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Prepare Capacitor Android project
         run: |
           mkdir -p www
           cp index.html manifest.webmanifest sw.js www/
           cp -r icons www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "VitalRhythm" "com.vitalrhythm.tracker" --web-dir www
           npx cap add android
+          npx cap sync android
       - name: Apply custom launcher icon
         run: |
-          python3 -m pip install --quiet pillow
-          python3 - << 'PY'
+          pip install --quiet pillow
+          python - << 'PY'
           from PIL import Image
           from pathlib import Path
           img = Image.open("icons/icon-512.png").convert("RGBA")
